@@ -1,0 +1,36 @@
+//input clock @ 100MHz
+FSM States:
+
+S0: Initial State, do nothing
+S1: Take ADC data 
+    - set sampling rate @ 50kHZ
+    - reset counter
+    - take 1000 samples from both D0 and D1 lines of the ADC (pmod ad1 by digilent) precision @ 0.36 deg
+    - fir filtering - cutoff @ 100 Hz
+    - take two registers Voltage_peak_time and Current_peak_time which stores the clock value (counter) when the 
+      max values of the respective data lines are reached
+    
+S2: Calculate the pf    
+    - calculate the difference with (Voltage_peak_time - Current_peak_time) ranges from - 360 to 360
+    some examples: -30: -30, -120 = ..... have to make and see
+    - note down pf values wrt every degree wrt cos: only about 30 lookups required / blazingly fast 
+    - table nature
+    degree     ||   cosine
+    0          ||   1
+    1          ||   ...  
+    2          ||   ...
+    3          ||   ...
+    4          ||   ...
+    5          ||   ...
+
+S3: Turn on/off the capacitors according to a lookup table of pf vs reqd capacitors table
+S4: Populate the caps state register (Ethernet & LED code reads from here), Turn two 7 segs on with the first two digits after
+    decimal point like if the calculated value is 0.9734, only 0.97 is read
+
+
+Inputs of Top Module: Reset Button and clock
+Inputs of Take ADC Data: clock, D0 and D1 data lines, Output: SCLK and CS, registers of peak times
+Inputs of Calculate Pf: registers of peak times, Output: register of cosine value (pf)
+Inputs of Turn On/Off capacitors: register of cosine value (pf), Output: 3 lines (On or off state), State register of capacitors
+Inputs of Display Stage: register of cosine value (pf),  State register of capacitors, Output: 2 7 seg displays 0.1 and 0.01 place,
+and 3 leds representing state of caps (on/off).
